@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>zakota.pk — Fulfillment Manifest (Light)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#F8F4E9;
+    --panel:#FFFFFF;
+    --panel-solid:#FFFFFF;
+    --panel-hi:#F2EBD8;
+    --line:rgba(33,28,20,.10);
+    --line-hi:rgba(33,28,20,.20);
+    --text:#231E15;
+    --muted:#6E6656;
+    --muted-2:#9C927B;
+    --own:#96691B;
+    --own-deep:#6B4A10;
+    --own-dim:#F5E6C3;
+    --ds:#146B71;
+    --ds-deep:#0E4C51;
+    --ds-dim:#DAEFED;
+    --warn:#A8442E;
+    --warn-dim:#F7DED4;
+    --good:#3C9A5C;
+    --shadow: 0 16px 38px -20px rgba(35,30,21,.20);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--text);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  ::selection{background:var(--own);color:#FFFFFF;}
+
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:var(--ink);}
+  ::-webkit-scrollbar-thumb{background:#DDD3B8;border-radius:6px;border:2px solid var(--ink);}
+  ::-webkit-scrollbar-thumb:hover{background:var(--muted-2);}
+
+  /* AMBIENT BACKGROUND */
+  .ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .glow{position:absolute;border-radius:50%;filter:blur(130px);opacity:.14;}
+  .glow.g1{width:560px;height:560px;background:var(--own);top:-220px;left:-160px;animation:drift1 26s ease-in-out infinite;}
+  .glow.g2{width:640px;height:640px;background:var(--ds);bottom:-260px;right:-200px;animation:drift2 30s ease-in-out infinite;}
+  @keyframes drift1{0%,100%{transform:translate(0,0);}50%{transform:translate(60px,40px);}}
+  @keyframes drift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-50px,-60px);}}
+  @media (prefers-reduced-motion: reduce){.glow{animation:none;}}
+  .noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  .app{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 20px 110px;}
+
+  /* HEADER */
+  header{padding:56px 0 30px;position:relative;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-2);margin-bottom:18px;display:flex;gap:10px;align-items:center;opacity:0;animation:rise .6s ease forwards;}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(36px,6vw,64px);line-height:1.02;margin:0 0 14px;letter-spacing:-.02em;color:var(--text);opacity:0;animation:rise .7s ease .08s forwards;}
+  h1 em{font-style:italic;font-weight:500;background:linear-gradient(100deg,var(--own),#C99A2E 50%,var(--own));background-clip:text;-webkit-background-clip:text;color:transparent;}
+  .sub{color:var(--muted);font-size:16px;max-width:620px;line-height:1.7;margin-bottom:32px;opacity:0;animation:rise .7s ease .16s forwards;}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  /* STAMP */
+  .stamp{position:absolute;top:44px;right:0;width:118px;height:118px;opacity:.85;transform:rotate(-7deg);pointer-events:none;}
+  .stamp text{fill:var(--own);font-family:'IBM Plex Mono',monospace;}
+  .stamp .ring{stroke:var(--own);}
+  .stamp .core-check{stroke:var(--own);}
+  @media(max-width:760px){.stamp{display:none;}}
+
+  /* MANIFEST TICKET STRIP */
+  .manifest-strip{display:flex;border:1px solid var(--line);border-radius:14px;background:#FFFFFF;box-shadow:var(--shadow);position:relative;opacity:0;animation:rise .8s ease .24s forwards;}
+  .manifest-strip::before,.manifest-strip::after{content:"";position:absolute;left:14px;right:14px;height:12px;
+    background-image:radial-gradient(circle 6px, var(--ink) 6px, transparent 6.5px);
+    background-repeat:repeat-x;background-size:22px 12px;background-position:0 0;}
+  .manifest-strip::before{top:-6px;}
+  .manifest-strip::after{bottom:-6px;}
+  .manifest-cell{flex:1;padding:20px 22px;border-right:1px dashed var(--line-hi);position:relative;}
+  .manifest-cell:last-child{border-right:none;}
+  .manifest-cell .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin-bottom:8px;}
+  .manifest-cell .v{font-family:'Fraunces',serif;font-size:30px;font-weight:600;line-height:1;color:var(--text);}
+  .manifest-cell .v.own{color:var(--own);}
+  .manifest-cell .v.ds{color:var(--ds);}
+  .ring-cell{display:flex;align-items:center;gap:16px;padding:16px 22px;}
+  .ring-wrap{position:relative;width:64px;height:64px;flex-shrink:0;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-wrap .ring-track{stroke:rgba(33,28,20,.09);}
+  .ring-wrap .ring-fill{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+  .ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--text);}
+  @media(max-width:760px){.manifest-strip{flex-wrap:wrap;}.manifest-cell{flex:1 1 50%;border-right:1px dashed var(--line-hi);}.manifest-cell:nth-child(2n){border-right:none;}.ring-cell{flex:1 1 100%;border-right:none !important;}}
+
+  /* NAV — floating island */
+  .nav-shell{position:sticky;top:14px;z-index:20;margin:34px 0 0;display:flex;justify-content:center;}
+  nav{display:flex;gap:2px;padding:6px;border-radius:14px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);box-shadow:var(--shadow);overflow-x:auto;max-width:100%;position:relative;scrollbar-width:none;}
+  nav::-webkit-scrollbar{display:none;}
+  .nav-indicator{position:absolute;top:6px;bottom:6px;border-radius:9px;background:var(--own);z-index:0;transition:transform .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1),background .3s ease;}
+  .navbtn{position:relative;z-index:1;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.02em;color:var(--muted);background:transparent;border:none;padding:10px 15px;border-radius:9px;cursor:pointer;transition:color .2s ease;white-space:nowrap;display:inline-flex;align-items:center;}
+  .navbtn:hover{color:var(--text);}
+  .navbtn.active{color:#FFFFFF;font-weight:600;}
+  .navdot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:8px;flex-shrink:0;}
+  .navbtn .num{opacity:.65;margin-right:7px;}
+  .navbtn.active .num{opacity:.8;}
+
+  /* SECTIONS */
+  section{display:none;padding-top:44px;}
+  section.active{display:block;animation:secIn .4s cubic-bezier(.16,1,.3,1);}
+  @keyframes secIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+  .section-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px;}
+  .section-num{font-family:'IBM Plex Mono',monospace;color:var(--accent,var(--own));font-size:14px;font-weight:600;}
+  h2{font-family:'Fraunces',serif;font-size:30px;font-weight:600;margin:0;letter-spacing:-.01em;color:var(--text);}
+  .section-why{color:var(--muted);font-size:14.5px;line-height:1.7;max-width:680px;margin:16px 0 32px;padding:16px 20px;background:var(--panel-hi);border-left:3px solid var(--accent,var(--own));border-radius:0 10px 10px 0;}
+
+  .step{border:1px solid var(--line);border-left:3px solid var(--line-hi);background:var(--panel);border-radius:12px;padding:19px 20px 19px 18px;margin-bottom:11px;display:flex;gap:15px;align-items:flex-start;transition:border-color .2s ease,transform .2s ease,background .2s ease,box-shadow .2s ease;}
+  .step:hover{border-color:var(--line-hi);background:var(--panel-hi);transform:translateX(3px);box-shadow:var(--shadow);}
+  .step[data-tag="own"]{border-left-color:var(--own);}
+  .step[data-tag="own"]:hover{border-left-color:var(--own-deep);}
+  .step[data-tag="ds"]{border-left-color:var(--ds);}
+  .step[data-tag="ds"]:hover{border-left-color:var(--ds-deep);}
+  .step[data-tag="warn"]{border-left-color:var(--warn);}
+  .step[data-tag="warn"]:hover{border-left-color:#7A2E1D;}
+  .step.checked{opacity:.5;}
+  .step.checked .step-title{text-decoration:line-through;text-decoration-color:var(--muted-2);}
+  .check{width:21px;height:21px;border-radius:6px;border:1.5px solid var(--muted-2);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#FFFFFF;transition:border-color .2s ease,background .2s ease;}
+  .check:hover{border-color:var(--own);}
+  .check.on{background:var(--good);border-color:var(--good);animation:pop .38s cubic-bezier(.34,1.56,.64,1);}
+  .check.on svg{display:block;}
+  .check svg{display:none;width:13px;height:13px;}
+  .check.on svg path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw .3s .05s ease forwards;}
+  @keyframes pop{0%{transform:scale(.55);}55%{transform:scale(1.18);}100%{transform:scale(1);}}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  .step-body{flex:1;}
+  .step-title{font-weight:600;font-size:15px;margin-bottom:4px;line-height:1.45;color:var(--text);}
+  .step-detail{color:var(--muted);font-size:13.5px;line-height:1.65;}
+  .tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:5px;margin-left:9px;vertical-align:middle;position:relative;top:-1px;font-weight:600;}
+  .tag.own{background:var(--own-dim);color:var(--own-deep);}
+  .tag.ds{background:var(--ds-dim);color:var(--ds-deep);}
+  .tag.warn{background:var(--warn-dim);color:var(--warn);}
+
+  code{font-family:'IBM Plex Mono',monospace;background:var(--panel-hi);padding:2px 7px;border-radius:5px;font-size:12.5px;color:var(--own-deep);}
+
+  .formula-box{background:linear-gradient(135deg,#FFFFFF,var(--panel-hi));border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin:22px 0;font-family:'IBM Plex Mono',monospace;font-size:13.5px;line-height:2.1;box-shadow:var(--shadow);}
+  .formula-box .own-line{color:var(--own-deep);font-weight:600;}
+  .formula-box .ds-line{color:var(--ds-deep);font-weight:600;}
+
+  /* ROUTING DIAGRAM */
+  .routing{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:center;margin:30px 0;border:1px solid var(--line);border-radius:16px;padding:32px 28px;background:linear-gradient(160deg,#FFFFFF,#FBF7EC);box-shadow:var(--shadow);}
+  .route-col{text-align:center;}
+  .route-col .route-icon{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;letter-spacing:.04em;margin-bottom:10px;padding:6px 14px;border-radius:8px;display:inline-block;}
+  .route-col.own .route-icon{color:var(--own-deep);background:var(--own-dim);border:1px solid var(--own);}
+  .route-col.ds .route-icon{color:var(--ds-deep);background:var(--ds-dim);border:1px solid var(--ds);}
+  .route-col .route-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0;}
+  .route-steps{list-style:none;padding:0;margin:0;text-align:left;font-size:13px;color:var(--muted);line-height:2.1;}
+  .route-steps li::before{content:"→ ";color:var(--muted-2);}
+  .route-center{padding:0 26px;font-family:'IBM Plex Mono',monospace;color:var(--muted-2);font-size:22px;}
+  @media(max-width:640px){.routing{grid-template-columns:1fr;gap:22px;padding:26px 20px;}.route-center{transform:rotate(90deg);padding:8px 0;}}
+
+  /* SUPPLIER TRACKER */
+  .tracker-form{display:grid;grid-template-columns:1.3fr 1fr .8fr .8fr .8fr auto;gap:9px;background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px;box-shadow:var(--shadow);}
+  .tracker-form input,.tracker-form select{background:var(--panel-hi);border:1px solid var(--line);color:var(--text);padding:10px 11px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;width:100%;transition:border-color .2s ease;}
+  .tracker-form input:focus,.tracker-form select:focus{outline:none;border-color:var(--own);}
+  .tracker-form button{background:linear-gradient(135deg,#F0D48A,#C99A2E);color:#211C14;border:none;border-radius:8px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;transition:transform .15s ease,box-shadow .15s ease;}
+  .tracker-form button:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(150,105,27,.45);}
+  @media(max-width:900px){.tracker-form{grid-template-columns:1fr 1fr;}}
+
+  .table-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#FFFFFF;box-shadow:var(--shadow);}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2);padding:13px 16px;border-bottom:1px solid var(--line);background:var(--panel-hi);}
+  td{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--text);}
+  tbody tr{transition:background .15s ease;}
+  tbody tr:hover{background:var(--panel-hi);}
+  tr:last-child td{border-bottom:none;}
+  .status-pill{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;}
+  .status-pill.testing{background:var(--warn-dim);color:var(--warn);}
+  .status-pill.active{background:#DCF3E1;color:#1F6B3B;}
+  .status-pill.paused{background:var(--panel-hi);color:var(--muted);}
+  .del-btn{background:none;border:none;color:var(--muted-2);cursor:pointer;font-size:17px;line-height:1;transition:color .15s ease;}
+  .del-btn:hover{color:var(--warn);}
+  .empty-state{text-align:center;padding:50px 20px;color:var(--muted-2);font-size:13.5px;background:#FFFFFF;border:1px dashed var(--line-hi);border-radius:14px;}
+
+  .weekly-box{border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;background:#FFFFFF;box-shadow:var(--shadow);}
+  .weekly-box .wt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent,var(--own));letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;font-weight:600;}
+
+  /* CODE PANEL — deliberate dark inset within the light page */
+  .code-panel{border:1px solid #2A2618;border-radius:14px;overflow:hidden;background:#1D1B14;margin:22px 0;box-shadow:var(--shadow);}
+  .code-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;background:#262217;border-bottom:1px solid #322D20;}
+  .code-label{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#B8AE95;letter-spacing:.02em;}
+  .copy-btn{font-family:'IBM Plex Mono',monospace;font-size:11px;background:#2E2A1E;border:1px solid #3E3826;color:#EDE6D6;padding:6px 13px;border-radius:7px;cursor:pointer;transition:all .15s ease;flex-shrink:0;}
+  .copy-btn:hover{border-color:#D8B24C;color:#D8B24C;}
+  .copy-btn.copied{background:#C99A2E;color:#211C14;border-color:#C99A2E;font-weight:600;}
+  .code-body{margin:0;padding:20px 22px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.75;color:#D9D2BE;overflow-x:auto;white-space:pre;}
+  .code-note{padding:4px 22px 18px;color:var(--muted);font-size:13.5px;line-height:1.65;}
+  .where-box{display:flex;gap:10px;align-items:flex-start;background:var(--own-dim);border:1px solid var(--own);border-radius:10px;padding:14px 16px;margin:18px 0;font-size:13.5px;color:var(--text);line-height:1.6;}
+  .where-box .wlabel{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--own-deep);display:block;margin-bottom:4px;font-weight:700;}
+
+  /* FACT CARDS */
+  .fact-card{border:1px solid var(--line);border-left:3px solid var(--line-hi);background:#FFFFFF;border-radius:12px;padding:20px 22px;margin-bottom:12px;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;}
+  .fact-card:hover{transform:translateX(3px);border-color:var(--line-hi);box-shadow:var(--shadow);}
+  .fact-card[data-tag="own"]{border-left-color:var(--own);}
+  .fact-card[data-tag="ds"]{border-left-color:var(--ds);}
+  .fact-card[data-tag="warn"]{border-left-color:var(--warn);}
+  .fact-stat{font-family:'Fraunces',serif;font-size:28px;font-weight:600;color:var(--own-deep);margin-bottom:8px;line-height:1;}
+  .fact-card[data-tag="ds"] .fact-stat{color:var(--ds-deep);}
+  .fact-card[data-tag="warn"] .fact-stat{color:var(--warn);}
+  .fact-title{font-weight:600;font-size:14.5px;margin-bottom:6px;line-height:1.5;color:var(--text);}
+  .fact-detail{color:var(--muted);font-size:13.5px;line-height:1.65;}
+
+  /* LADDER */
+  .ladder-stage{display:flex;gap:20px;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px;background:#FFFFFF;box-shadow:var(--shadow);}
+  .ladder-num{font-family:'Fraunces',serif;font-size:34px;font-weight:600;color:var(--accent,var(--own));flex-shrink:0;width:48px;line-height:1;}
+  .ladder-body .lt{font-weight:600;font-size:15.5px;margin-bottom:8px;color:var(--text);}
+  .ladder-body .ld{color:var(--muted);font-size:13.5px;line-height:1.7;}
+
+  /* CALCULATOR */
+  .calc-panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#FFFFFF,#FBF7EC);padding:28px;box-shadow:var(--shadow);margin-top:8px;}
+  .calc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:26px;}
+  .calc-field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .calc-field input{width:100%;background:var(--panel-hi);border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:9px;font-family:'IBM Plex Mono',monospace;font-size:14px;transition:border-color .2s ease;}
+  .calc-field input:focus{outline:none;border-color:var(--own);}
+  .calc-outputs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-top:22px;border-top:1px dashed var(--line-hi);}
+  .calc-out .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2);margin-bottom:7px;}
+  .calc-out .v{font-family:'Fraunces',serif;font-size:25px;font-weight:600;color:var(--own-deep);}
+  .calc-out.profit .v{color:var(--ds-deep);}
+  .calc-note{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.6;}
+  @media(max-width:640px){.calc-grid{grid-template-columns:1fr;}.calc-outputs{grid-template-columns:1fr;}}
+
+  footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted-2);font-size:12px;font-family:'IBM Plex Mono',monospace;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+</style>
+</head>
+<body>
+
+<div class="ambient"><div class="glow g1"></div><div class="glow g2"></div></div>
+<div class="noise"></div>
+
+<div class="app">
+
+  <header>
+    <svg class="stamp" viewBox="0 0 130 130">
+      <circle class="ring" cx="65" cy="65" r="56" fill="none" stroke-width="1" stroke-dasharray="2 4"/>
+      <path id="stampPath" d="M65,17 A48,48 0 1 1 64.9,17" fill="none"/>
+      <text font-size="6.6" letter-spacing="2.4"><textPath href="#stampPath" startOffset="0%">ZAKOTA.PK · OPERATIONS MANIFEST · EST 2026 · </textPath></text>
+      <circle class="core-check" cx="65" cy="65" r="16" fill="none" stroke-width="1"/>
+      <path d="M58,65 L63,70 L73,58" fill="none" class="core-check" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <div class="eyebrow"><span class="dot"></span>ZAKOTA.PK · INTERNAL OPERATIONS</div>
+    <h1>Fulfillment <em>Manifest</em></h1>
+    <div class="sub">The working SOP for running owned stock and dropship side by side without the two operations colliding. Tick items off as you implement them — progress is saved automatically.</div>
+
+    <div class="manifest-strip">
+      <div class="manifest-cell ring-cell">
+        <div class="ring-wrap">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D8B24C"/><stop offset="100%" stop-color="#49BAC9"/>
+            </linearGradient></defs>
+            <circle class="ring-track" cx="32" cy="32" r="27" fill="none" stroke-width="5"/>
+            <circle id="ringFill" class="ring-fill" cx="32" cy="32" r="27" fill="none" stroke-width="5" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+          </svg>
+          <div class="ring-num" id="overallPct">0%</div>
+        </div>
+        <div>
+          <div class="k">Overall setup</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);">across 14 sections</div>
+        </div>
+      </div>
+      <div class="manifest-cell">
+        <div class="k">Own stock steps</div>
+        <div class="v own" id="ownPct">0%</div>
+      </div>
+      <div class="manifest-cell">
+        <div class="k">Dropship steps</div>
+        <div class="v ds" id="dsPct">0%</div>
+      </div>
+      <div class="manifest-cell">
+        <div class="k">Suppliers logged</div>
+        <div class="v" id="supplierCount">0</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-shell"><nav id="nav"></nav></div>
+
+  <div id="sections"></div>
+
+  <footer><span>ZAKOTA.PK — OPS MANIFEST v2</span><span>Data stored to your account, private to you.</span></footer>
+</div>
+
+<script>
+/* ---------- DATA MODEL ---------- */
+const ACCENTS = ['#8A6D3A','#A6452F','#2E7D6B','#B8860B','#7A4B8A','#1F6F8B','#5F7A2A','#B33F3F','#3B4C8A','#4F6D7A','#4A5A7A','#C2703D','#A6892F','#B0416B'];
+function accentFor(id){ const idx = SECTIONS.findIndex(s=>s.id===id); return ACCENTS[idx % ACCENTS.length] || '#96691B'; }
+
+const SECTIONS = [
+{
+  id:'overview', num:'00', label:'Overview',
+  title:'How the two operations fit together',
+  why:"Own stock and dropship aren't two separate businesses bolted together — dropship is your product-testing lab, and own stock is where proven winners graduate to. Every SOP below is built around that split.",
+  content:'overview'
+},
+{
+  id:'foundation', num:'01', label:'Foundation',
+  title:'Business & payment foundation',
+  why:"Do this once, properly, before onboarding a single supplier. Couriers and suppliers both move faster once you look like a registered, serious operation — not a side-hustle Instagram page.",
+  steps:[
+    {t:'Confirm NTN / business registration status for zakota.pk', d:'Needed for courier COD remittance accounts, supplier invoicing, and credibility when negotiating commission rates.'},
+    {t:'Verify dedicated business bank account is active', d:'Keep zakota.pk cash flow separate from personal accounts — makes reconciling COD remittance and supplier payouts far easier.'},
+    {t:'Confirm JazzCash Business & EasyPaisa Business accounts', d:'You\'ve already got manual transfer + wallet checkout built on the store — make sure the receiving accounts are business-tier, not personal wallets.'},
+    {t:'Register with FBR\'s e-invoicing system if you\'re in scope', d:'Finance Act 2026 (SRO 288(I)/2026) explicitly names online sellers and online marketplaces as businesses required to integrate with FBR\'s real-time invoicing system. Mandatory sales tax registration now applies once annual turnover crosses PKR 12.5 million. This is new as of 2026 and enforcement has already started — confirm your exact obligation with a tax consultant rather than guessing; penalties include blacklisting from FBR systems.', tag:'warn'},
+    {t:'Open a courier account matched to what you actually need', d:'TCS remains the most reliable nationwide (COD fee ~1.5% of order value, ~PKR 250–300 for a 1kg overnight parcel) but costs more at high volume. Leopards runs 5–15% cheaper with decent COD tools. PostEx is built specifically for e-commerce COD — it pays sellers their COD earnings upfront at dispatch instead of the usual 7–14 day wait, has a native WooCommerce plugin, and now handles roughly 7 in 10 COD parcels shipped in Pakistan. For a hybrid store, PostEx for cash-flow + TCS or Leopards as a backup is a strong combination — never rely on a single courier.'},
+    {t:'Publish a clear Returns & Refunds policy page on zakota.pk', d:'Required for buyer trust, and gives you something concrete to point to during courier COD disputes.'},
+    {t:'Set a monthly capital split rule', d:'Example: reserve ~70% of free cash for own-stock reorders, ~30% as float for dropship prepayment or COD-return absorption. Write the number down so it\'s not a gut decision every month.'}
+  ]
+},
+{
+  id:'suppliers', num:'02', label:'Supplier Vetting',
+  title:'Vetting & onboarding a dropship supplier',
+  why:"This is the highest-risk step in the whole plan — a bad supplier silently destroys your delivery rate and your customers' trust in zakota.pk itself, not just in that one product. Go slow here.",
+  steps:[
+    {t:'Shortlist 3 candidates', d:'Mix local platforms (Markaz, HHC Dropshipping, YourMart / Dropshipping.com.pk) with one niche/international backup filtered to Pakistan shipping (e.g. Syncee\'s ship-to filter, or AliExpress/Banggood for items with no local equivalent).', tag:'ds'},
+    {t:'Request their supplier terms in writing', d:'Commission %, COD remittance cycle, damage/return policy, minimum order (should be none for true dropship), and whether you\'re allowed to reuse their product photos commercially.', tag:'ds'},
+    {t:'Place a self-test order on 2–3 candidate products', d:'Order as a real customer would. Check: packaging quality, actual delivery time door-to-door, product condition on arrival, and whether the parcel/invoice shows THEIR branding — if it does, customers can reorder direct from them and cut you out.', tag:'ds'},
+    {t:'Score each candidate and log it', d:'Use the Supplier Tracker tab: quality, speed, communication responsiveness, return-policy fairness. This becomes your record for renegotiating or dropping suppliers later.', tag:'ds'},
+    {t:'Start with ONE supplier for the first 30 days', d:'Prove the full order → forward → dispatch → tracking loop works cleanly before spreading across multiple suppliers. Adding suppliers before the process is solid just multiplies the same mistake.', tag:'ds'},
+    {t:'Get final terms confirmed in writing (WhatsApp/email is fine)', d:'Pricing, who absorbs cost on a COD-refused item, and how they notify you of stockouts. A screenshot beats a verbal agreement when a dispute happens.', tag:'ds'}
+  ]
+},
+{
+  id:'catalog', num:'03', label:'Catalog Setup',
+  title:'WooCommerce catalog architecture',
+  why:"The goal is that anyone glancing at an order — you, or eventually staff — can tell in one second whether it ships from your shelf or gets forwarded to a supplier, without opening the product page.",
+  routing:true,
+  steps:[
+    {t:'Create a custom attribute: Fulfillment Type', d:'Terms: "Own Stock" and "Dropship – [Supplier Name]". Make it a global attribute so you can filter and report on it later. This is internal-only — never shown on the customer-facing product page.'},
+    {t:'Set SKU convention and apply it to every new listing', d:'Own stock: OWN-[category]-[seq], e.g. OWN-KIT-014. Dropship: DS-[SUPPLIERCODE]-[seq], e.g. DS-MRKZ-102. Readable at a glance in the order list.'},
+    {t:'Configure stock management per type', d:'Own stock: turn on "Manage stock" with a real quantity. Dropship: turn "Manage stock" OFF, set stock status manually (In Stock / Out of Stock) based on your weekly supplier check-in — see Inventory Sync.'},
+    {t:'Keep customer-facing categories product-based, not operational', d:'Categories stay "Kitchen", "Fashion", "Electronics" etc. The Own Stock / Dropship split lives only in the attribute and SKU — customers should never sense a difference in experience between the two.'},
+    {t:'Apply the pricing formula below to every SKU before publishing'}
+  ],
+  formula:true
+},
+{
+  id:'listing', num:'04', label:'Listing SOP',
+  title:'Pre-publish checklist for every new product',
+  why:"Run this list before hitting Publish on any product, no exceptions — a rushed listing is where wrong prices, stolen photos, and unrealistic delivery promises slip through.",
+  steps:[
+    {t:'Product sourced from a vetted supplier, or confirmed in physical own-stock count'},
+    {t:'Fulfillment Type attribute set correctly (Own Stock / Dropship – Supplier)'},
+    {t:'SKU follows the OWN- / DS- convention'},
+    {t:'Photos are your own for own-stock items where possible', d:'Builds zakota.pk as a recognisable brand rather than a reseller. For dropship, only use supplier photos if their terms explicitly allow commercial reuse.', tag:'own'},
+    {t:'Description rewritten in your own words', d:'Never copy-paste a supplier\'s listing text directly — it may contain exaggerated claims you\'d be on the hook for, and hurts your own SEO with duplicate content.'},
+    {t:'Price checked against the Phase 03 formula'},
+    {t:'Delivery estimate stated honestly', d:'Own stock: 2–3 days in major cities. Dropship: 3–5 days. Mismatched delivery expectations are the biggest driver of COD refusals in the Pakistani market — under-promise.'}
+  ]
+},
+{
+  id:'fulfillment', num:'05', label:'Daily Fulfillment',
+  title:'Daily order routing SOP',
+  why:"This is the routine you or whoever runs dispatch follows every single day, ideally by the same time each morning so customers get consistent delivery windows.",
+  steps:[
+    {t:'Export/filter new orders by SKU prefix', d:'Separate OWN- orders from DS- orders first thing — this single filter is what makes the hybrid model manageable.'},
+    {t:'OWN- orders: pack same day, book courier pickup', d:'Update order status Processing → Shipped with tracking number attached.', tag:'own'},
+    {t:'DS- orders: forward to matched supplier within 2 hours of order confirmation', d:'Request their tracking number within 24 hours. Update WooCommerce with tracking as soon as it arrives.', tag:'ds'},
+    {t:'Mixed-cart orders: notify the customer proactively', d:'If a single order contains both OWN- and DS- SKUs, tell the customer via WhatsApp/SMS it will arrive as two shipments. Set this expectation at order confirmation, not after they ask.', tag:'warn'},
+    {t:'COD confirmation call/SMS before dispatch on orders above ~PKR 3,000', d:'The single biggest lever for cutting COD return/refusal rate — confirm the customer still wants it before it ships.'},
+    {t:'End-of-day reconciliation', d:'Check which orders dispatched vs which are still pending supplier confirmation. Anything with no supplier response after 24 hours gets escalated by phone, not left in a chat thread.'}
+  ]
+},
+{
+  id:'inventory', num:'06', label:'Inventory Sync',
+  title:'Keeping stock numbers honest',
+  why:"An out-of-stock item that still shows \"In Stock\" is how you get a confirmed order you can't fulfil — worse for trust than not listing the item at all.",
+  steps:[
+    {t:'Own stock: weekly physical count vs WooCommerce reported quantity', d:'Small discrepancies compound fast — catch them weekly, not monthly.', tag:'own'},
+    {t:'Own stock: set a reorder trigger point', d:'E.g. reorder when quantity hits ~20% of typical monthly sales for that SKU, not when it hits zero.', tag:'own'},
+    {t:'Dropship: weekly check-in message to every active supplier (same day each week)', d:'Confirm current stock status for every active SKU you list from them.', tag:'ds'},
+    {t:'Dropship: any item reported low or out gets set to "Out of Stock" immediately', d:'Don\'t wait for a failed order to discover it — that failed order still cost you a courier trip and a customer\'s trust.', tag:'ds'},
+    {t:'Log supplier response reliability over time in the Supplier Tracker', d:'A supplier who goes quiet on stock check-ins is an early warning sign before delivery failures start.'}
+  ]
+},
+{
+  id:'cod', num:'07', label:'COD & Returns',
+  title:'Cash-on-delivery and returns handling',
+  why:"COD is the default payment method for most of this market and also the biggest cost centre if it's not actively managed — own stock and dropship need different return logic.",
+  steps:[
+    {t:'Own stock returns: inspect on arrival, restock if resellable, write off if not', d:'You control this fully since it\'s your inventory.', tag:'own'},
+    {t:'Dropship returns: confirm supplier policy BEFORE onboarding (Phase 02)', d:'Most dropship suppliers do not accept returns of COD-refused items — that shipping cost lands on you by default. This must be priced into your margin, not discovered after the fact.', tag:'ds'},
+    {t:'Mitigate COD-refusal cost on dropship items', d:'Confirmation calls before dispatch (Phase 05), honest delivery-time-setting (Phase 04), and offering a small prepaid discount on higher-value dropship items to shift risk away from COD.', tag:'ds'},
+    {t:'Refund SLA: process approved refunds within 3 business days', d:'Communicate status proactively via WhatsApp rather than making the customer chase it.'}
+  ]
+},
+{
+  id:'kpi', num:'08', label:'KPI Review',
+  title:'Weekly & monthly review cadence',
+  why:"None of the above matters if you're not looking at the numbers on a fixed schedule — set a recurring slot in your calendar for this, don't let it become 'whenever I remember'.",
+  weekly:[
+    'Delivery success rate (delivered ÷ dispatched) — target above 85%',
+    'COD return rate — target under 15% dropship, under 10% own stock',
+    'Fulfillment turnaround — own stock same-day, dropship under 48hrs to ship',
+    'Supplier response time on the weekly stock check-in'
+  ],
+  monthly:[
+    'Review Supplier Tracker scores — renegotiate or cut anything consistently underperforming',
+    'Identify top-selling dropship SKUs worth converting to owned stock — see Overview for the graduation logic',
+    'Recheck margin realized per SKU against the Phase 03 formula and adjust pricing if courier or supplier costs shifted'
+  ]
+},
+{
+  id:'tracker', num:'09', label:'Supplier Tracker',
+  title:'Supplier tracker',
+  why:"Your working record from the vetting SOP in Phase 02 — keep it updated as suppliers move from Testing to Active, or get Paused.",
+  tracker:true
+},
+{
+  id:'wcsetup', num:'10', label:'WooCommerce Setup',
+  title:'Implementing this in wp-admin',
+  why:"The Phase 03 catalog architecture only works if it's actually configured in WooCommerce, not just decided on paper. This walks through the exact wp-admin screens, plus one code snippet that turns your SKU convention into a visible routing badge on the Orders screen.",
+  steps:[
+    {t:'Create the Fulfillment Type attribute', d:'Products → Attributes → Add new. Name it "Fulfillment Type". Leave "Enable Archives" off — you don\'t need a public filter page for it, this is internal-only.'},
+    {t:'Add the attribute terms', d:'Configure terms → Add: "Own Stock", then one term per active supplier — e.g. "Dropship – Markaz", "Dropship – HHC". Add new terms here each time you onboard a new supplier in Phase 02.'},
+    {t:'Apply the attribute on every product', d:'On the product edit screen → Attributes tab → select Fulfillment Type → tick the correct term → Save attributes. Leave "Visible on the product page" unchecked so customers never see this.'},
+    {t:'Set the SKU field using your OWN- / DS- convention', d:'Product data → Inventory tab → SKU field. This is manual per product — the code snippet below helps you catch mismatches, but doesn\'t auto-generate it for you.'},
+    {t:'Configure stock management to match the fulfillment type', d:'Same Inventory tab. Own Stock: tick "Track stock quantity", enter the real number, set a low-stock threshold. Dropship: leave "Track stock quantity" unticked, set Stock status manually (In stock / Out of stock) per your weekly supplier check-in.'}
+  ],
+  code:{
+    label:'functions.php — Order list routing badge',
+    note:'Add this to your existing custom plugin (the one handling your bank-transfer verification) or a new site-specific plugin file — not directly in the Flatsome theme functions.php, so it survives theme updates. Once active, every order in wp-admin → Orders shows a small OWN / DROPSHIP / SPLIT badge based on the SKU prefixes inside it — the exact filter the Daily Fulfillment SOP (Phase 05) asks you to do each morning, just automated.',
+    snippet:`<?php
+/**
+ * Zakota — Fulfillment routing badge on the Orders list.
+ * Reads each order's line-item SKUs and flags OWN- / DS- / mixed.
+ * Compatible with both legacy orders table and HPOS.
+ */
+
+// Register the column (HPOS + legacy)
+add_filter('manage_woocommerce_page_wc-orders_columns', 'zakota_add_fulfillment_column', 20);
+add_filter('manage_edit-shop_order_columns', 'zakota_add_fulfillment_column', 20);
+function zakota_add_fulfillment_column($columns) {
+    $columns['zakota_fulfillment'] = 'Route';
+    return $columns;
+}
+
+// Render the column (HPOS)
+add_action('manage_woocommerce_page_wc-orders_custom_column', 'zakota_render_fulfillment_column_hpos', 10, 2);
+function zakota_render_fulfillment_column_hpos($column, $order) {
+    if ($column === 'zakota_fulfillment') {
+        zakota_output_route_badge($order);
+    }
+}
+
+// Render the column (legacy post-based orders)
+add_action('manage_shop_order_posts_custom_column', 'zakota_render_fulfillment_column_legacy', 10, 1);
+function zakota_render_fulfillment_column_legacy($column) {
+    global $post;
+    if ($column === 'zakota_fulfillment') {
+        $order = wc_get_order($post->ID);
+        if ($order) zakota_output_route_badge($order);
+    }
+}
+
+function zakota_output_route_badge($order) {
+    $has_own = false;
+    $has_ds  = false;
+
+    foreach ($order->get_items() as $item) {
+        $product = $item->get_product();
+        if (!$product) continue;
+        $sku = $product->get_sku();
+        if (stripos($sku, 'OWN-') === 0) $has_own = true;
+        if (stripos($sku, 'DS-')  === 0) $has_ds  = true;
+    }
+
+    if ($has_own && $has_ds) {
+        echo '<span style="background:#3a2f13;color:#D8B24C;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;">SPLIT</span>';
+    } elseif ($has_own) {
+        echo '<span style="background:#2b2312;color:#D8B24C;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;">OWN</span>';
+    } elseif ($has_ds) {
+        echo '<span style="background:#0e2a2e;color:#49BAC9;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;">DROPSHIP</span>';
+    } else {
+        echo '—';
+    }
+}`
+  },
+  where:'Add via a site-specific plugin (Plugins → Add New → Upload, or edit your existing custom plugin file directly over FTP/File Manager) — never the theme\'s functions.php, so a Flatsome update can\'t wipe it out.'
+},
+{
+  id:'market', num:'11', label:'Market Pulse',
+  title:'What\'s actually true in the market right now',
+  why:"Estimates from different research firms disagree on exact numbers — that's normal for an early-stage market like Pakistan's. What matters is the direction, and every source agrees on the same handful of things below. Build your plan around these, not around guesses.",
+  facts:[
+    {stat:'PKR 500B+', tag:'own', t:'Pakistan\'s e-commerce sector crossed roughly PKR 500 billion (~US$1.8–9.6B, estimates vary widely by methodology) in annual sales in 2026', d:'Every major research source — Statista, PCMI, ECDB, trade.gov — shows the same double-digit growth curve even though the absolute dollar figure differs by source. Monthly revenue across the whole market was tracking around US$520–590 million in early-to-mid 2026.'},
+    {stat:'70–95%', tag:'warn', t:'Cash-on-delivery still dominates, and isn\'t disappearing on any near-term timeline', d:'Estimates range from ~72% to ~95% of transactions depending on the source and how "digital payment" is defined, but every source agrees COD is still the default. This is exactly why the COD & Returns SOP (Phase 07) in this manifest matters — it\'s not a fading concern, it\'s still the core operational risk.'},
+    {stat:'~72%', tag:'warn', t:'Cart abandonment sits at roughly 71.5–72% across the market', d:'Nearly three-quarters of people who add something to cart never complete checkout. Before spending more on ads, check your own checkout friction first — unclear delivery timelines and limited payment options are the two biggest local causes.'},
+    {stat:'70–80%', tag:'ds', t:'Mobile accounts for the large majority of e-commerce traffic', d:'Confirm zakota.pk\'s checkout is genuinely fast on a mid-range Android phone on 4G, not just on your desktop while testing.'},
+    {stat:'Up to 35%', tag:'ds', t:'Social commerce (Facebook, Instagram, TikTok, WhatsApp) is projected to reach up to 35% of total online retail sales in 2026', d:'Set up a Facebook Shop linked to Instagram, and keep a WhatsApp Business catalog current — for a lot of Pakistani buyers, especially in smaller cities, this is where discovery and even the buying decision happens before they ever reach your website.'},
+    {stat:'Fashion + Electronics', tag:'own', t:'Fashion/apparel and electronics remain the two largest revenue categories', d:'Different sources split this differently — one puts fashion at ~43% of platform sales, another puts electronics at ~34% of overall market revenue — but both categories dominate. If your dropship test products sit outside these two categories, expect a longer validation runway before you see consistent volume.'},
+    {stat:'Daraz ~35%', tag:'warn', t:'Daraz remains the dominant marketplace, with AliExpress Pakistan and Temu growing fast in the value-import segment', d:'If a dropship SKU you\'re testing is easily found on AliExpress or Temu at a near-identical price, you\'re competing on price against platforms with structurally lower costs than you\'ll ever have. Win instead on delivery speed, COD trust, and bundling — not on being the cheapest listing.'}
+  ]
+},
+{
+  id:'ladder', num:'12', label:'Revenue Ladder',
+  title:'A grounded path forward, not a promise',
+  why:"No honest plan can guarantee a revenue number — anyone promising that isn't accounting for how this market actually behaves. What a plan can do is show you the real math, so your own targets are based on your numbers instead of a round figure that sounds good. Plug in your actual figures below.",
+  ladder:[
+    {n:'01', t:'Foundation stage', d:'Operating SOP running cleanly: one proven supplier, own-stock reorder rhythm working, delivery success rate consistently above 80%. Revenue at this stage is less important than proving the machine runs without you firefighting daily. Most stores underprice this stage — getting the operations right here is what makes stage 2 survivable.'},
+    {n:'02', t:'Traction stage', d:'2–3 suppliers active, several dropship SKUs have graduated to owned stock per the Overview\'s graduation rule, delivery success rate above 85%, COD return rate trending down as confirmation calls become routine. This is where the KPI Review cadence (Phase 08) starts actually changing decisions week to week instead of just being a log.'},
+    {n:'03', t:'Scale stage', d:'Consistent repeat-customer rate, category expansion only into what the Market Pulse data supports, capital increasingly flowing from owned-stock margin rather than external funding. At this point the constraint usually shifts from "can I get orders" to "can my fulfillment and cash flow keep up" — which is exactly what Phases 05 and 06 exist to prevent from breaking.'}
+  ],
+  calc:true
+},
+{
+  id:'growth', num:'13', label:'Growth Engine',
+  title:'Getting the first order, not just fulfilling it',
+  why:"Everything from Phase 01 onward assumes an order already exists. This section is the traffic and conversion side — with actual Pakistan ad-cost numbers instead of guesses, since that's usually where 'strategy' talk turns vague.",
+  facts:[
+    {stat:'PKR 1,000/day', tag:'own', t:'A realistic starting budget for testing a new product', d:'Meta ad costs in Pakistan run roughly PKR 140–422 per click and PKR 200–2,700 CPM depending on industry and objective — Pakistan sits in Meta\'s lowest-cost advertiser tier globally. A small daily budget generates real signal fast; at this stage the constraint is almost never ad cost, it\'s creative and offer quality.'},
+    {stat:'-32% CPA', tag:'ds', t:'Meta\'s Advantage+ Shopping campaigns are outperforming manually built ones', d:'2026 ecommerce benchmark data shows AI-optimized Advantage+ campaigns delivering meaningfully lower cost-per-acquisition than manual audience targeting. Without a dedicated media buyer, start here instead of hand-building audiences.'},
+    {stat:'Reels < Feed', tag:'ds', t:'Short-form video consistently costs less per click than static feed ads', d:'Instagram Reels CPC runs well below Facebook Feed CPC in current benchmarks. A phone-shot product demo in Reels format will usually out-earn a polished static product photo on cost efficiency.'},
+    {stat:'72% abandon', tag:'warn', t:'Retargeting isn\'t optional given the market\'s cart-abandonment rate', d:'With roughly 7 in 10 people who add to cart never completing checkout (Market Pulse, Section 11), a retargeting campaign aimed at cart-abandoners and product-page visitors should run alongside any cold-traffic campaign, not as an afterthought.'}
+  ],
+  steps:[
+    {t:'Set up Facebook Shop, Instagram Shopping, and a WhatsApp Business catalog before spending on ads', d:'Social commerce is projected to reach up to 35% of Pakistan\'s online retail sales in 2026 — a meaningful share of buyers will discover and decide inside these apps, not on zakota.pk itself.', tag:'ds'},
+    {t:'Test new dropship SKUs with a small Advantage+ Shopping campaign — PKR 1,000–2,000/day — before committing real budget', d:'Mirrors the graduation rule from the Overview: validate cheaply with ads the same way you validate cheaply with dropship stock.'},
+    {t:'Run a standing retargeting campaign against cart-abandoners and product viewers', d:'Usually the highest-ROAS campaign you\'ll run, and it directly addresses the 72% abandonment rate above.', tag:'warn'},
+    {t:'Prioritize short-form video creative over static images', d:'Cheaper per click, and product-demo style content converts particularly well for accessories, cosmetics, and home goods — your core categories.'},
+    {t:'Track cost-per-delivered-order, not just cost-per-order', d:'A cheap COD order that gets refused at the doorstep isn\'t a win. Blend your ad platform\'s reported CPA with the actual delivery success rate from the KPI Review (Phase 08) to know your true acquisition cost.'}
+  ]
+}
+];
+
+/* ---------- STATE ---------- */
+let progress = {};
+let suppliers = [];
+let activeSection = 'overview';
+
+async function loadState(){
+  try{
+    const p = await window.storage.get('sop-progress');
+    progress = p ? JSON.parse(p.value) : {};
+  }catch(e){ progress = {}; }
+  try{
+    const s = await window.storage.get('suppliers');
+    suppliers = s ? JSON.parse(s.value) : [];
+  }catch(e){ suppliers = []; }
+  render();
+}
+async function saveProgress(){ try{ await window.storage.set('sop-progress', JSON.stringify(progress)); }catch(e){} }
+async function saveSuppliers(){ try{ await window.storage.set('suppliers', JSON.stringify(suppliers)); }catch(e){} }
+
+/* ---------- NAV ---------- */
+function buildNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = '<div class="nav-indicator" id="navIndicator"></div>' + SECTIONS.map(s=>
+    `<button class="navbtn ${s.id===activeSection?'active':''}" data-id="${s.id}"><span class="navdot" style="background:${accentFor(s.id)}"></span><span class="num">${s.num}</span>${s.label}</button>`
+  ).join('');
+  nav.querySelectorAll('.navbtn').forEach(b=>{
+    b.addEventListener('click', ()=>{ activeSection = b.dataset.id; render(); });
+  });
+  requestAnimationFrame(positionIndicator);
+}
+function positionIndicator(){
+  const nav = document.getElementById('nav');
+  const active = nav.querySelector('.navbtn.active');
+  const ind = document.getElementById('navIndicator');
+  if(!active || !ind) return;
+  ind.style.width = active.offsetWidth+'px';
+  ind.style.transform = `translateX(${active.offsetLeft}px)`;
+  ind.style.background = accentFor(activeSection);
+}
+
+/* ---------- STEP / SECTION RENDERING ---------- */
+function stepId(sectionId, idx){ return sectionId+'-'+idx; }
+
+function renderStep(sectionId, step, idx){
+  const id = stepId(sectionId, idx);
+  const checked = !!progress[id];
+  const tagHtml = step.tag ? `<span class="tag ${step.tag}">${step.tag==='own'?'Own stock':step.tag==='ds'?'Dropship':'Watch for'}</span>` : '';
+  return `<div class="step ${checked?'checked':''}" data-tag="${step.tag||''}">
+    <button class="check ${checked?'on':''}" data-step="${id}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l6 6L20 6"/></svg>
+    </button>
+    <div class="step-body">
+      <div class="step-title">${step.t}${tagHtml}</div>
+      ${step.d ? `<div class="step-detail">${step.d}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderOverview(){
+  return `
+  <div class="routing">
+    <div class="route-col own">
+      <div class="route-icon">OWN STOCK</div>
+      <div class="route-label">Proven winners</div>
+      <ul class="route-steps">
+        <li>You hold the stock</li>
+        <li>Higher margin per sale</li>
+        <li>Same-day dispatch</li>
+        <li>Full return control</li>
+      </ul>
+    </div>
+    <div class="route-center">⇄</div>
+    <div class="route-col ds">
+      <div class="route-icon">DROPSHIP</div>
+      <div class="route-label">Product testing lab</div>
+      <ul class="route-steps">
+        <li>Zero capital risk</li>
+        <li>Wide catalog, fast to list</li>
+        <li>Supplier handles stock</li>
+        <li>Validates demand first</li>
+      </ul>
+    </div>
+  </div>
+  <div class="section-why" style="margin-top:0;">
+    <strong>The graduation rule:</strong> every new product idea launches as dropship first. If a SKU sells consistently for 4–6 weeks at a healthy return rate, that's your signal to buy it in bulk and move it to Own Stock — capturing more margin and offering faster delivery once demand is proven. Dropship isn't the "lesser" model here, it's the filter that tells you what's worth stocking.
+  </div>
+  <div class="step" data-tag="">
+    <div class="step-body">
+      <div class="step-title">Read the sections in order the first time through</div>
+      <div class="step-detail">01 Foundation → 02 Supplier Vetting → 03 Catalog Setup → 04 Listing SOP → 05 Daily Fulfillment → 06 Inventory Sync → 07 COD & Returns → 08 KPI Review. Section 09 is your living Supplier Tracker — go back to it every time you vet someone new. Section 10 is the actual wp-admin walkthrough for the Catalog Setup decisions in Phase 03, plus a ready-to-paste code snippet. Sections 11 and 12 ground the whole plan in current market data and real unit economics instead of assumptions. Section 13 covers getting the order in the first place — traffic and conversion.</div>
+    </div>
+  </div>`;
+}
+
+function renderFormula(){
+  return `<div class="formula-box">
+    <div class="own-line">OWN STOCK &nbsp;&nbsp;=&nbsp; cost price + standard margin (15–20%)</div>
+    <div class="ds-line">DROPSHIP &nbsp;&nbsp;&nbsp;&nbsp;=&nbsp; supplier cost + margin (25–30%) + COD-return buffer</div>
+  </div>
+  <div class="section-why" style="margin-top:0;">Dropship carries a higher markup on purpose — a failed COD delivery on a dropship item still costs you the forward-and-return courier leg even when there's no sale, and most suppliers won't refund that. Own stock doesn't carry that same buffer because you already absorbed the inventory risk up front.</div>`;
+}
+
+function renderWeekly(section){
+  return `<div class="weekly-box">
+    <div class="wt">Every week</div>
+    ${section.weekly.map((w,i)=>renderStep(section.id+'-w', {t:w}, 'w'+i)).join('')}
+  </div>
+  <div class="weekly-box">
+    <div class="wt">Every month</div>
+    ${section.monthly.map((w,i)=>renderStep(section.id+'-m', {t:w}, 'm'+i)).join('')}
+  </div>`;
+}
+
+function renderTracker(){
+  const rows = suppliers.map((s,i)=>`
+    <tr>
+      <td><strong>${escapeHtml(s.name)}</strong></td>
+      <td>${escapeHtml(s.type)}</td>
+      <td>${escapeHtml(s.commission)}</td>
+      <td>${escapeHtml(s.codCycle)}</td>
+      <td style="color:var(--own);">${'★'.repeat(s.rating)}<span style="color:var(--muted-2);">${'★'.repeat(5-s.rating)}</span></td>
+      <td><span class="status-pill ${s.status.toLowerCase()}">${s.status}</span></td>
+      <td><button class="del-btn" data-del="${i}">✕</button></td>
+    </tr>`).join('');
+
+  return `
+  <div class="tracker-form">
+    <input id="s_name" placeholder="Supplier name" />
+    <select id="s_type"><option>Local</option><option>International</option></select>
+    <input id="s_commission" placeholder="Commission / margin %" />
+    <input id="s_cod" placeholder="COD cycle (e.g. 3 days)" />
+    <select id="s_rating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3" selected>★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select>
+    <select id="s_status"><option>Testing</option><option>Active</option><option>Paused</option></select>
+    <button id="addSupplier" style="grid-column:1/-1;justify-self:start;">+ Add supplier</button>
+  </div>
+  ${suppliers.length ? `<div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Type</th><th>Commission</th><th>COD cycle</th><th>Rating</th><th>Status</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>` : `<div class="empty-state">No suppliers logged yet — add your first candidate from the vetting SOP above.</div>`}
+  `;
+}
+
+function escapeHtml(str){ const d = document.createElement('div'); d.textContent = str||''; return d.innerHTML; }
+
+function renderCode(codeObj){
+  return `<div class="code-panel">
+    <div class="code-head">
+      <span class="code-label">${codeObj.label}</span>
+      <button class="copy-btn" id="copyCodeBtn">Copy</button>
+    </div>
+    <pre class="code-body" id="codeBody">${escapeHtml(codeObj.snippet)}</pre>
+    ${codeObj.note ? `<div class="code-note">${codeObj.note}</div>` : ''}
+  </div>`;
+}
+
+function renderFacts(facts){
+  return facts.map(f=>`<div class="fact-card" data-tag="${f.tag||''}">
+    <div class="fact-stat">${f.stat}</div>
+    <div class="fact-title">${f.t}</div>
+    <div class="fact-detail">${f.d}</div>
+  </div>`).join('');
+}
+
+function renderLadder(stages){
+  return stages.map(s=>`<div class="ladder-stage">
+    <div class="ladder-num">${s.n}</div>
+    <div class="ladder-body"><div class="lt">${s.t}</div><div class="ld">${s.d}</div></div>
+  </div>`).join('');
+}
+
+function renderCalc(){
+  return `<div class="calc-panel">
+    <div class="calc-title">Your numbers, not a guess</div>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Orders per day</label><input type="number" id="calc_orders" value="8" min="0" step="1"></div>
+      <div class="calc-field"><label>Average order value (PKR)</label><input type="number" id="calc_aov" value="2500" min="0" step="50"></div>
+      <div class="calc-field"><label>Blended margin (%)</label><input type="number" id="calc_margin" value="22" min="0" max="100" step="1"></div>
+      <div class="calc-field"><label>Delivery success rate (%)</label><input type="number" id="calc_success" value="85" min="0" max="100" step="1"></div>
+    </div>
+    <div class="calc-outputs">
+      <div class="calc-out"><div class="k">Monthly revenue</div><div class="v" id="out_revenue">—</div></div>
+      <div class="calc-out profit"><div class="k">Monthly profit</div><div class="v" id="out_profit">—</div></div>
+      <div class="calc-out"><div class="k">Annualized profit</div><div class="v" id="out_annual">—</div></div>
+    </div>
+    <div class="calc-note">This only counts <em>delivered</em> orders — failed/returned COD orders still cost you the courier leg both ways, which is why delivery success rate moves the outcome as much as traffic does. Revisit this monthly with your real numbers from the KPI Review (Phase 08) instead of the illustrative defaults above.</div>
+  </div>`;
+}
+
+function renderSectionContent(s){
+  let html = `<div class="section-head"><span class="section-num">${s.num}</span><h2>${s.title}</h2></div>`;
+  if(s.why) html += `<div class="section-why">${s.why}</div>`;
+  if(s.content==='overview') html += renderOverview();
+  if(s.routing) html += `<div class="routing">
+      <div class="route-col own"><div class="route-icon">OWN-***</div><div class="route-label">Own stock path</div>
+        <ul class="route-steps"><li>Order confirmed</li><li>Pick from shelf</li><li>Pack same day</li><li>Courier pickup booked</li></ul></div>
+      <div class="route-center">SKU</div>
+      <div class="route-col ds"><div class="route-icon">DS-***</div><div class="route-label">Dropship path</div>
+        <ul class="route-steps"><li>Order confirmed</li><li>Forwarded to supplier</li><li>Supplier ships direct</li><li>Tracking synced back</li></ul></div>
+    </div>`;
+  if(s.steps) html += s.steps.map((st,i)=>renderStep(s.id, st, i)).join('');
+  if(s.formula) html += renderFormula();
+  if(s.weekly) html += renderWeekly(s);
+  if(s.tracker) html += renderTracker();
+  if(s.code) html += renderCode(s.code);
+  if(s.where) html += `<div class="where-box"><div><span class="wlabel">Where this goes</span>${s.where}</div></div>`;
+  if(s.facts) html += renderFacts(s.facts);
+  if(s.ladder) html += renderLadder(s.ladder);
+  if(s.calc) html += renderCalc();
+  return html;
+}
+
+function render(){
+  buildNav();
+  const container = document.getElementById('sections');
+  container.innerHTML = SECTIONS.map(s=>
+    `<section class="${s.id===activeSection?'active':''}" id="sec-${s.id}" style="--accent:${accentFor(s.id)}">${renderSectionContent(s)}</section>`
+  ).join('');
+
+  container.querySelectorAll('.check').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.step;
+      progress[id] = !progress[id];
+      saveProgress();
+      render();
+    });
+  });
+
+  const addBtn = document.getElementById('addSupplier');
+  if(addBtn){
+    addBtn.addEventListener('click', ()=>{
+      const name = document.getElementById('s_name').value.trim();
+      if(!name) return;
+      suppliers.push({
+        name,
+        type: document.getElementById('s_type').value,
+        commission: document.getElementById('s_commission').value.trim() || '—',
+        codCycle: document.getElementById('s_cod').value.trim() || '—',
+        rating: parseInt(document.getElementById('s_rating').value),
+        status: document.getElementById('s_status').value
+      });
+      saveSuppliers();
+      render();
+    });
+  }
+  container.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      suppliers.splice(parseInt(btn.dataset.del),1);
+      saveSuppliers();
+      render();
+    });
+  });
+
+  const copyBtn = document.getElementById('copyCodeBtn');
+  if(copyBtn){
+    copyBtn.addEventListener('click', async ()=>{
+      const code = document.getElementById('codeBody').textContent;
+      try{
+        await navigator.clipboard.writeText(code);
+      }catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = code; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      copyBtn.textContent = 'Copied ✓';
+      copyBtn.classList.add('copied');
+      setTimeout(()=>{ copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 1800);
+    });
+  }
+
+  const calcInputs = ['calc_orders','calc_aov','calc_margin','calc_success'].map(id=>document.getElementById(id)).filter(Boolean);
+  if(calcInputs.length){
+    calcInputs.forEach(inp=>inp.addEventListener('input', runCalc));
+    runCalc();
+  }
+
+  updateManifest();
+}
+
+/* ---------- MANIFEST STATS + RING ---------- */
+function animateCount(el, target, suffix){
+  const start = parseInt(el.textContent) || 0;
+  const dur = 700; const t0 = performance.now();
+  function step(now){
+    const p = Math.min(1,(now-t0)/dur);
+    const eased = 1-Math.pow(1-p,3);
+    const val = Math.round(start + (target-start)*eased);
+    el.textContent = val+(suffix||'');
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function updateManifest(){
+  let ownTotal=0, ownDone=0, dsTotal=0, dsDone=0, allTotal=0, allDone=0;
+  SECTIONS.forEach(s=>{
+    if(s.steps){
+      s.steps.forEach((st,i)=>{
+        const id = stepId(s.id, i);
+        const done = !!progress[id];
+        allTotal++; if(done) allDone++;
+        if(st.tag==='own'){ ownTotal++; if(done) ownDone++; }
+        if(st.tag==='ds'){ dsTotal++; if(done) dsDone++; }
+      });
+    }
+  });
+  const pct = allTotal ? Math.round(allDone/allTotal*100) : 0;
+  const ownPctV = ownTotal ? Math.round(ownDone/ownTotal*100) : 0;
+  const dsPctV = dsTotal ? Math.round(dsDone/dsTotal*100) : 0;
+
+  animateCount(document.getElementById('overallPct'), pct, '%');
+  animateCount(document.getElementById('ownPct'), ownTotal?ownPctV:0, ownTotal?'%':'');
+  if(!ownTotal) document.getElementById('ownPct').textContent = '—';
+  animateCount(document.getElementById('dsPct'), dsTotal?dsPctV:0, dsTotal?'%':'');
+  if(!dsTotal) document.getElementById('dsPct').textContent = '—';
+  animateCount(document.getElementById('supplierCount'), suppliers.length, '');
+
+  const ring = document.getElementById('ringFill');
+  const circumference = 169.6;
+  const offset = circumference - (pct/100)*circumference;
+  requestAnimationFrame(()=>{ ring.style.strokeDashoffset = offset; });
+}
+
+function fmtPKR(n){
+  if(!isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  let s;
+  if(abs >= 10000000) s = (n/10000000).toFixed(2)+'Cr';
+  else if(abs >= 100000) s = (n/100000).toFixed(2)+'L';
+  else s = Math.round(n).toLocaleString('en-PK');
+  return 'PKR '+s;
+}
+
+function runCalc(){
+  const orders = parseFloat(document.getElementById('calc_orders')?.value) || 0;
+  const aov = parseFloat(document.getElementById('calc_aov')?.value) || 0;
+  const margin = (parseFloat(document.getElementById('calc_margin')?.value) || 0)/100;
+  const success = (parseFloat(document.getElementById('calc_success')?.value) || 0)/100;
+
+  const deliveredOrdersPerMonth = orders * 30 * success;
+  const monthlyRevenue = deliveredOrdersPerMonth * aov;
+  const monthlyProfit = monthlyRevenue * margin;
+  const annualProfit = monthlyProfit * 12;
+
+  const outRev = document.getElementById('out_revenue');
+  const outProfit = document.getElementById('out_profit');
+  const outAnnual = document.getElementById('out_annual');
+  if(outRev) outRev.textContent = fmtPKR(monthlyRevenue);
+  if(outProfit) outProfit.textContent = fmtPKR(monthlyProfit);
+  if(outAnnual) outAnnual.textContent = fmtPKR(annualProfit);
+}
+
+window.addEventListener('resize', ()=>requestAnimationFrame(positionIndicator));
+loadState();
+</script>
+</body>
+</html>
