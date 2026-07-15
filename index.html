@@ -224,6 +224,35 @@
   .calc-note{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.6;}
   @media(max-width:640px){.calc-grid{grid-template-columns:1fr;}.calc-outputs{grid-template-columns:1fr;}}
 
+  /* LEDGER / BALANCE / CAPITAL */
+  .ledger-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,var(--own));margin:26px 0 12px;font-weight:700;}
+  .ledger-title:first-child{margin-top:0;}
+  .ledger-note{color:var(--muted);font-size:13.5px;line-height:1.65;padding:14px 16px;background:var(--panel-hi);border-radius:10px;margin-top:12px;}
+  .ledger-total-row td{font-weight:700;color:var(--text);background:var(--panel-hi);}
+
+  .balance-bar{display:flex;gap:24px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#FFFFFF,#FBF7EC);padding:22px 26px;margin:4px 0 26px;box-shadow:var(--shadow);}
+  .balance-item{flex:1;min-width:130px;}
+  .balance-item .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);margin-bottom:6px;}
+  .balance-item .v{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--text);}
+  .balance-item.paid .v{color:var(--good);}
+  .balance-item.remaining .v{color:var(--warn);}
+  .balance-track{width:100%;height:10px;border-radius:6px;background:var(--panel-hi);overflow:hidden;margin-top:14px;}
+  .balance-fill{height:100%;background:linear-gradient(90deg,var(--good),var(--own));border-radius:6px;}
+
+  .capital-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px;}
+  .capital-card{border:1px solid var(--line);border-radius:14px;background:#FFFFFF;padding:22px;box-shadow:var(--shadow);}
+  .capital-card h3{font-family:'Fraunces',serif;font-size:19px;margin:0 0 4px;color:var(--text);}
+  .capital-card .cc-pct{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:14px;}
+  .capital-card .cc-total{font-family:'Fraunces',serif;font-size:30px;font-weight:600;margin-bottom:16px;}
+  .capital-card.usman .cc-total{color:var(--own-deep);}
+  .capital-card.qasim .cc-total{color:var(--ds-deep);}
+  .capital-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line);color:var(--muted);}
+  .capital-row:last-child{border-bottom:none;}
+  .capital-row span:last-child{color:var(--text);font-family:'IBM Plex Mono',monospace;flex-shrink:0;}
+  .split-bar{display:flex;height:36px;border-radius:10px;overflow:hidden;margin:6px 0 26px;box-shadow:var(--shadow);}
+  .split-bar .seg{display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;color:#FFFFFF;}
+  @media(max-width:640px){.capital-grid{grid-template-columns:1fr;}.balance-bar{gap:16px;}}
+
   footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted-2);font-size:12px;font-family:'IBM Plex Mono',monospace;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
 </style>
 </head>
@@ -261,7 +290,7 @@
         </div>
         <div>
           <div class="k">Overall setup</div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);">across 14 sections</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);">across 18 sections</div>
         </div>
       </div>
       <div class="manifest-cell">
@@ -288,7 +317,7 @@
 
 <script>
 /* ---------- DATA MODEL ---------- */
-const ACCENTS = ['#8A6D3A','#A6452F','#2E7D6B','#B8860B','#7A4B8A','#1F6F8B','#5F7A2A','#B33F3F','#3B4C8A','#4F6D7A','#4A5A7A','#C2703D','#A6892F','#B0416B'];
+const ACCENTS = ['#8A6D3A','#A6452F','#2E7D6B','#B8860B','#7A4B8A','#1F6F8B','#5F7A2A','#B33F3F','#3B4C8A','#4F6D7A','#4A5A7A','#C2703D','#A6892F','#B0416B','#8B5E3C','#6B4A99','#2F6F4E','#C2456B'];
 function accentFor(id){ const idx = SECTIONS.findIndex(s=>s.id===id); return ACCENTS[idx % ACCENTS.length] || '#96691B'; }
 
 const SECTIONS = [
@@ -525,6 +554,84 @@ function zakota_output_route_badge($order) {
     {t:'Prioritize short-form video creative over static images', d:'Cheaper per click, and product-demo style content converts particularly well for accessories, cosmetics, and home goods — your core categories.'},
     {t:'Track cost-per-delivered-order, not just cost-per-order', d:'A cheap COD order that gets refused at the doorstep isn\'t a win. Blend your ad platform\'s reported CPA with the actual delivery success rate from the KPI Review (Phase 08) to know your true acquisition cost.'}
   ]
+},
+{
+  id:'expenses', num:'14', label:'Startup Capital',
+  title:'Website & stock — founding capital spent',
+  why:"The cash that went into building zakota.pk before day one of trading. Every entrepreneur underestimates this line until it's written down.",
+  ledgers:[
+    {title:'Founding capital', items:[
+      {t:'Website theme (design)', a:18000},
+      {t:'Website build / development', a:45000},
+      {t:'Stock purchased (cash)', a:100000}
+    ], total:163000, note:'This is separate from the Rs 85,700 stock bought on account from Ahmad Khan (next section). An earlier figure of roughly Rs 1.5 lac for stock was mentioned in conversation — worth checking whether that referred to this Rs 100,000 cash purchase or a different batch, so the capital total in Partner Capital stays accurate.'}
+  ]
+},
+{
+  id:'payable', num:'15', label:'A/P — Ahmad Khan',
+  title:'Accounts payable — Ahmad Khan',
+  why:"Stock bought on account, not yet fully paid off. Keeping this current matters both for your own cash planning and for an honest capital picture in Partner Capital.",
+  balance:{paid:45000, total:85700},
+  ledgers:[
+    {title:'Total payable — itemized (matches Total P.A. 85,700 in your sheet)', items:[
+      {t:'Opening balance — bulk purchase from Ahmad Khan', a:40000},
+      {t:'Item (unlabeled in source sheet)', a:2000},
+      {t:'Item (unlabeled in source sheet)', a:1500},
+      {t:'Item (unlabeled in source sheet)', a:2000},
+      {t:'Item (unlabeled in source sheet)', a:500},
+      {t:'8 November purchase', a:800},
+      {t:'Different items (mixed lot)', a:8000},
+      {t:'Shovel', a:1500},
+      {t:'Chain lock', a:500},
+      {t:'Telescope', a:2500},
+      {t:'Wooden playable pads', a:2000},
+      {t:'Massage mat', a:1500},
+      {t:'E-book reader with accessories', a:2000},
+      {t:'Helmets — one ladies, one men\'s', a:1800},
+      {t:'Helmet', a:4000},
+      {t:'Hair dryer', a:2000},
+      {t:'Rent (takay da rent)', a:2000},
+      {t:'Watch and hand gripper', a:900},
+      {t:'2 chairs', a:3000},
+      {t:'Cash', a:2000},
+      {t:'Cash', a:1000},
+      {t:'Jacket — Bilawal Shah', a:700},
+      {t:'Watch', a:500},
+      {t:'Hearing aids', a:3000}
+    ], total:85700},
+    {title:'Payment history — how the Rs 45,000 (R/A) was paid', items:[
+      {t:'Laptop — sold, proceeds applied to this account', a:20000},
+      {t:'Laptop bag', a:1000},
+      {t:'Jazz Cash — 10 Apr 2026', a:4000},
+      {t:'Cash in hand — via Ahmad\'s elder brother', a:5000},
+      {t:'EasyPaisa — 2 May 2026', a:5000},
+      {t:'Via M. Tayyab\'s account — 13 May', a:5000},
+      {t:'Via M. Tayyab\'s account — 22 May', a:5000}
+    ], total:45000, note:'The laptop reportedly sold for about Rs 30,000 total; this record shows Rs 20,000 of it applied here. A separate "2 month fee" of Rs 20,000 appears alongside this in your source sheet but isn\'t included above since it wasn\'t clear it belongs to this payable — worth double-checking against your records so the running balance stays exact.'}
+  ]
+},
+{
+  id:'partners', num:'16', label:'Partner Capital',
+  title:'Capital contribution — Usman vs. Qasim',
+  why:"This is a capital-only picture — cash actually put into the business, nothing more. It doesn't yet account for 18 months of your operational work, which was the other half of the equity conversation earlier. Treat the split below as one input into that decision, not the answer to it.",
+  capital:{
+    qasim:[
+      {t:'Initial investment — website & hosting (start of business)', a:60000}
+    ],
+    usman:[
+      {t:'Website theme (design)', a:18000},
+      {t:'Website build / development', a:45000},
+      {t:'Stock purchased (cash)', a:100000},
+      {t:'Paid toward Ahmad Khan account', a:45000},
+      {t:'Ladies jeans stock (6 units × Rs 1,500)', a:9000}
+    ]
+  }
+},
+{
+  id:'jeans', num:'17', label:'Jeans Ledger',
+  title:'Ladies jeans — product ledger',
+  why:"A small product line, but worth tracking the same way as everything else — this is exactly the kind of SKU-level record the KPI Review (Phase 08) asks you to keep for every product.",
+  jeansCalc:true
 }
 ];
 
@@ -617,7 +724,7 @@ function renderOverview(){
   <div class="step" data-tag="">
     <div class="step-body">
       <div class="step-title">Read the sections in order the first time through</div>
-      <div class="step-detail">01 Foundation → 02 Supplier Vetting → 03 Catalog Setup → 04 Listing SOP → 05 Daily Fulfillment → 06 Inventory Sync → 07 COD & Returns → 08 KPI Review. Section 09 is your living Supplier Tracker — go back to it every time you vet someone new. Section 10 is the actual wp-admin walkthrough for the Catalog Setup decisions in Phase 03, plus a ready-to-paste code snippet. Sections 11 and 12 ground the whole plan in current market data and real unit economics instead of assumptions. Section 13 covers getting the order in the first place — traffic and conversion.</div>
+      <div class="step-detail">01 Foundation → 02 Supplier Vetting → 03 Catalog Setup → 04 Listing SOP → 05 Daily Fulfillment → 06 Inventory Sync → 07 COD & Returns → 08 KPI Review. Section 09 is your living Supplier Tracker — go back to it every time you vet someone new. Section 10 is the actual wp-admin walkthrough for the Catalog Setup decisions in Phase 03, plus a ready-to-paste code snippet. Sections 11 and 12 ground the whole plan in current market data and real unit economics instead of assumptions. Section 13 covers getting the order in the first place — traffic and conversion. Sections 14–17 are your financial records: startup capital, the Ahmad Khan payable, the Usman/Qasim capital split, and the ladies jeans product ledger.</div>
     </div>
   </div>`;
 }
@@ -716,6 +823,88 @@ function renderCalc(){
   </div>`;
 }
 
+function renderBalance(balance){
+  const remaining = balance.total - balance.paid;
+  const pct = balance.total ? Math.round(balance.paid/balance.total*100) : 0;
+  return `<div class="balance-bar">
+    <div class="balance-item"><div class="k">Total payable</div><div class="v">${fmtPKR(balance.total)}</div></div>
+    <div class="balance-item paid"><div class="k">Paid (R/A)</div><div class="v">${fmtPKR(balance.paid)}</div></div>
+    <div class="balance-item remaining"><div class="k">Remaining</div><div class="v">${fmtPKR(remaining)}</div></div>
+    <div class="balance-track"><div class="balance-fill" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+function renderLedgerBlock(block){
+  const rows = block.items.map(it=>`<tr><td>${it.t}</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace;">${fmtPKR(it.a)}</td></tr>`).join('');
+  return `<div class="ledger-title">${block.title}</div>
+  <div class="table-wrap"><table>
+    <tbody>${rows}
+    <tr class="ledger-total-row"><td>Total</td><td style="text-align:right;font-family:'IBM Plex Mono',monospace;">${fmtPKR(block.total)}</td></tr>
+    </tbody>
+  </table></div>
+  ${block.note ? `<div class="ledger-note">${block.note}</div>` : ''}`;
+}
+
+function renderLedgers(s){
+  let html = '';
+  if(s.balance) html += renderBalance(s.balance);
+  if(s.ledgers) html += s.ledgers.map(renderLedgerBlock).join('');
+  return html;
+}
+
+function renderCapital(capital){
+  const sum = arr => arr.reduce((t,i)=>t+i.a,0);
+  const qTotal = sum(capital.qasim);
+  const uTotal = sum(capital.usman);
+  const grand = qTotal + uTotal;
+  const qPct = grand ? Math.round(qTotal/grand*100) : 0;
+  const uPct = grand ? 100-qPct : 0;
+  const rowsFor = arr => arr.map(i=>`<div class="capital-row"><span>${i.t}</span><span>${fmtPKR(i.a)}</span></div>`).join('');
+
+  return `<div class="split-bar">
+      <div class="seg" style="width:${uPct}%;background:var(--own);">Usman ${uPct}%</div>
+      <div class="seg" style="width:${qPct}%;background:var(--ds);">Qasim ${qPct}%</div>
+    </div>
+    <div class="capital-grid">
+      <div class="capital-card usman">
+        <h3>Usman</h3>
+        <div class="cc-pct">${uPct}% of contributed capital</div>
+        <div class="cc-total">${fmtPKR(uTotal)}</div>
+        ${rowsFor(capital.usman)}
+      </div>
+      <div class="capital-card qasim">
+        <h3>Qasim Gill</h3>
+        <div class="cc-pct">${qPct}% of contributed capital</div>
+        <div class="cc-total">${fmtPKR(qTotal)}</div>
+        ${rowsFor(capital.qasim)}
+      </div>
+    </div>
+    <div class="ledger-note">This reflects capital only — cash actually put in, recorded once each. It does not include your 18 months of operational work, which was the other half of the equity conversation earlier. Combined capital contributed so far: ${fmtPKR(grand)}.</div>`;
+}
+
+function renderJeansCalc(){
+  return `<div class="calc-panel">
+    <div class="calc-title">Live ledger — updates as you sell through stock</div>
+    <div class="calc-grid">
+      <div class="calc-field"><label>Units purchased (total)</label><input type="number" id="jeans_purchased" value="6" min="0" step="1"></div>
+      <div class="calc-field"><label>Units sold so far</label><input type="number" id="jeans_sold" value="1" min="0" step="1"></div>
+      <div class="calc-field"><label>Buying price / unit (PKR)</label><input type="number" id="jeans_buy" value="1500" min="0" step="50"></div>
+      <div class="calc-field"><label>Selling price / unit (PKR)</label><input type="number" id="jeans_sell" value="2200" min="0" step="50"></div>
+    </div>
+    <div class="calc-outputs">
+      <div class="calc-out"><div class="k">Revenue so far</div><div class="v" id="jeans_out_revenue">—</div></div>
+      <div class="calc-out profit"><div class="k">Profit realized</div><div class="v" id="jeans_out_profit">—</div></div>
+      <div class="calc-out"><div class="k">Units in stock</div><div class="v" id="jeans_out_stock">—</div></div>
+    </div>
+    <div class="calc-outputs" style="margin-top:18px;padding-top:18px;border-top:1px dashed var(--line-hi);">
+      <div class="calc-out"><div class="k">Stock value (at cost)</div><div class="v" id="jeans_out_stockval">—</div></div>
+      <div class="calc-out profit"><div class="k">Potential profit if all sold</div><div class="v" id="jeans_out_potential">—</div></div>
+      <div class="calc-out"><div class="k">Margin per unit</div><div class="v" id="jeans_out_margin">—</div></div>
+    </div>
+    <div class="calc-note">Update "units sold" as you move through the remaining stock — everything above recalculates instantly, the same way the Revenue Ladder calculator does.</div>
+  </div>`;
+}
+
 function renderSectionContent(s){
   let html = `<div class="section-head"><span class="section-num">${s.num}</span><h2>${s.title}</h2></div>`;
   if(s.why) html += `<div class="section-why">${s.why}</div>`;
@@ -736,6 +925,9 @@ function renderSectionContent(s){
   if(s.facts) html += renderFacts(s.facts);
   if(s.ladder) html += renderLadder(s.ladder);
   if(s.calc) html += renderCalc();
+  if(s.balance || s.ledgers) html += renderLedgers(s);
+  if(s.capital) html += renderCapital(s.capital);
+  if(s.jeansCalc) html += renderJeansCalc();
   return html;
 }
 
@@ -801,6 +993,12 @@ function render(){
   if(calcInputs.length){
     calcInputs.forEach(inp=>inp.addEventListener('input', runCalc));
     runCalc();
+  }
+
+  const jeansInputs = ['jeans_purchased','jeans_sold','jeans_buy','jeans_sell'].map(id=>document.getElementById(id)).filter(Boolean);
+  if(jeansInputs.length){
+    jeansInputs.forEach(inp=>inp.addEventListener('input', runJeansCalc));
+    runJeansCalc();
   }
 
   updateManifest();
@@ -877,6 +1075,28 @@ function runCalc(){
   if(outRev) outRev.textContent = fmtPKR(monthlyRevenue);
   if(outProfit) outProfit.textContent = fmtPKR(monthlyProfit);
   if(outAnnual) outAnnual.textContent = fmtPKR(annualProfit);
+}
+
+function runJeansCalc(){
+  const purchased = parseFloat(document.getElementById('jeans_purchased')?.value) || 0;
+  const sold = Math.min(parseFloat(document.getElementById('jeans_sold')?.value) || 0, purchased);
+  const buy = parseFloat(document.getElementById('jeans_buy')?.value) || 0;
+  const sell = parseFloat(document.getElementById('jeans_sell')?.value) || 0;
+
+  const stock = Math.max(purchased - sold, 0);
+  const revenue = sold * sell;
+  const profit = sold * (sell - buy);
+  const stockValue = stock * buy;
+  const potentialProfit = purchased * (sell - buy);
+  const marginPerUnit = sell - buy;
+
+  const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  set('jeans_out_revenue', fmtPKR(revenue));
+  set('jeans_out_profit', fmtPKR(profit));
+  set('jeans_out_stock', stock+' units');
+  set('jeans_out_stockval', fmtPKR(stockValue));
+  set('jeans_out_potential', fmtPKR(potentialProfit));
+  set('jeans_out_margin', fmtPKR(marginPerUnit));
 }
 
 window.addEventListener('resize', ()=>requestAnimationFrame(positionIndicator));
